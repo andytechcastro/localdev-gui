@@ -20,10 +20,59 @@ var ErrBadArg = errors.New("argumento rechazado por la validación de la GUI")
 
 // destructive recipes need typed confirmation (the name is the only proof
 // of what gets deleted, A7); down included: it tears the slot cluster down.
+// S4c P0.1 (ruling C.1-ii): la clasificación es ÚNICA fuente de verdad
+// (Classify) y el default para receta NO listada es DESTRUCTIVA (fail-safe:
+// el accidente de Servicios — purge/on sin guard — no se re-paga).
 var destructive = map[string]bool{"purge": true, "reset-db": true, "down": true}
 
+// ActionClass: las 3 clases visuales/gate del patrón S4c.
+type ActionClass int
+
+const (
+	ClassRead ActionClass = iota
+	ClassMutate
+	ClassDestructive
+)
+
+var classRead = map[string]bool{"doctor": true, "status": true, "logs": true, "test-registry": true, "gateway-test": true, "contract": true, "check": true, "context": true, "redis-cli": true, "mysql": true, "pubsub": true}
+var classMutate = map[string]bool{"up": true, "deploy": true, "new-project": true, "bootstrap-build": true, "scaffold": true, "scaffold-refresh": true, "install": true, "use": true, "dev": true, "build": true, "restart": true}
+var classDestructive = map[string]bool{"purge": true, "reset-db": true, "down": true, "off": true, "delete": true, "drain": true, "destroy": true, "stop": true}
+
+// Classify: unknown => destructive (NUNCA default lectura; el mutate sin
+// lista podría borrar, el destructive de más solo cuesta un diálogo).
+func Classify(name string) ActionClass {
+	switch {
+	case classDestructive[name]:
+		return ClassDestructive
+	case classRead[name]:
+		return ClassRead
+	case classMutate[name]:
+		return ClassMutate
+	case name == "upgrade-project":
+		return ClassMutate // se promueve a destructiva con --apply (NeedsTypedConfirm)
+	default:
+		return ClassDestructive
+	}
+}
+
+// NeedsTypedConfirm: true si la receta (con esos args) exige escribir el
+// nombre del proyecto ANTES de ejecutar — regla de dominio, no de UI.
+// Incluye: upgrade-project --apply y cualquier ClassDestructive.
+func NeedsTypedConfirm(name string, args []string) bool {
+	if name == "upgrade-project" {
+		for _, a := range args {
+			if a == "--apply" {
+				return true
+			}
+		}
+		return false
+	}
+	return Classify(name) == ClassDestructive
+}
+
 // Destructive reports whether a recipe name requires typed confirmation.
-func Destructive(name string) bool { return destructive[name] }
+// (S4c: delega a NeedsTypedConfirm sin args; se mantiene por compat.)
+func Destructive(name string) bool { return Classify(name) == ClassDestructive }
 
 // argForbidden: shell metasyntax. Even through argv, a quoted string can
 // still reach `bash -cu` inside the recipe body via just's expansion. The
@@ -109,7 +158,7 @@ func (a Actions) Run(ctx context.Context, project, surface, name string, args []
 	if err != nil {
 		return port.Output{}, err
 	}
-	if destructive[name] && confirm != project {
+	if NeedsTypedConfirm(name, args) && confirm != project {
 		return port.Output{}, ErrConfirmRequired
 	}
 	if err := ValidateArgs(r, args, writeOK); err != nil {

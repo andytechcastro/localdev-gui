@@ -18,7 +18,7 @@ type Palette struct {
 // Entry is one palette row.
 type Entry struct {
 	domain.Receta
-	Destructive  bool
+	Class        ActionClass
 	NeedsConfirm bool
 }
 
@@ -34,8 +34,8 @@ func (p Palette) Build(ctx context.Context, tree string) ([]Entry, error) {
 		for _, r := range c.Visible(surface) {
 			out = append(out, Entry{
 				Receta:       r,
-				Destructive:  Destructive(r.Name),
-				NeedsConfirm: Destructive(r.Name),
+				Class:        Classify(r.Name),
+				NeedsConfirm: NeedsTypedConfirm(r.Name, nil),
 			})
 		}
 	}

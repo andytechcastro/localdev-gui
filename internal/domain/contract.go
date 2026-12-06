@@ -100,6 +100,13 @@ func (c Contrato) Visible(surface string) []Receta {
 	return out
 }
 
+// Hint es un estado con receta de fix conocida: la UI debe renderizar el
+// fix como ACCIÓN, no como palabra (S4c D5).
+type Hint struct {
+	Text   string
+	Action string // receta raíz que lo resuelve ("up", …)
+}
+
 // Lock is one repo-level dev lock (v0.1.4, stale-safe).
 // Alive iff a live pid's start-time equals Start (measured format:
 // `ps -o lstart= -p PID` collapsed to single spaces).

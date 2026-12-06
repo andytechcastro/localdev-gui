@@ -3,6 +3,8 @@ package usecase
 import (
 	"context"
 	"strings"
+
+	"localdev-gui/internal/domain"
 )
 
 // ClusterStatus is the parsed view of `just status` stdout (v0.1.4 format,
@@ -20,6 +22,7 @@ type ClusterStatus struct {
 	GatewayLn []string
 	Memory    string
 	Unknown   []string
+	Hints     []domain.Hint // D5: estados accionables detectados al parsear
 	Rc        int
 	Raw       string
 }
@@ -84,7 +87,13 @@ func (s Snapshot) Status(ctx context.Context, tree, project string) (ClusterStat
 			st.Memory += trimmed + " "
 		default:
 			if !strings.HasPrefix(trimmed, "bin/") { // eco de just
-				st.Unknown = append(st.Unknown, trimmed)
+				if strings.Contains(trimmed, "no existe") {
+					// D5 (medido en captura): "[status] demo-dev no existe:
+					// just up" → la línea es un estado ACCIONABLE, no ruido.
+					st.Hints = append(st.Hints, domain.Hint{Text: trimmed, Action: "up"})
+				} else {
+					st.Unknown = append(st.Unknown, trimmed)
+				}
 			}
 		}
 	}

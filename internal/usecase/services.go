@@ -102,7 +102,7 @@ func (sv Services) Discover(ctx context.Context, tree, project string) ([]Servic
 // RunServiceAction ejecuta una accion DECLARADA del repo (argv; CWD repo;
 // LOCALDEV_PROJECT siempre). off es "de negocio" (limpia release); nunca
 // se senala al proceso de un dev externo (badge lo impide en la UI).
-func (sv Services) RunServiceAction(ctx context.Context, tree, project string, svc Service, action string, args []string) (port.Output, error) {
+func (sv Services) RunServiceAction(ctx context.Context, tree, project string, svc Service, action string, args []string, confirm string) (port.Output, error) {
 	found := false
 	for _, a := range svc.Actions {
 		if a.Name == action {
@@ -114,6 +114,12 @@ func (sv Services) RunServiceAction(ctx context.Context, tree, project string, s
 	}
 	if !found {
 		return port.Output{}, fmt.Errorf("%w: %s/%s no declarada", ErrNotDeclared, svc.Repo, action)
+	}
+	// S4c P0.1 (C.1-i): el guard de confirmación es DOMINIO, no UI. La ruta
+	// por-servicio estaba abierta (accidente demo-dev): destructivo (o
+	// desconocido, por C.1-ii) exige confirm == nombre de proyecto.
+	if NeedsTypedConfirm(action, args) && confirm != project {
+		return port.Output{}, ErrConfirmRequired
 	}
 	for _, arg := range args {
 		if strings.ContainsAny(arg, argForbidden) || strings.HasPrefix(arg, "-") || len(arg) > 256 {
