@@ -1,0 +1,65 @@
+E2 rss_idle=-1.0 MiB
+E2 tail svc-go ok
+E2 tail svc-node ok
+E2 tail gateway-frontend ok
+E2 tail gateway-grpc-echo ok
+SHOT_OK /tmp/opencode/gui-shots/dashboard.png
+E2 t=1s rss=-1.0 MiB
+E2 t=2s rss=-1.0 MiB
+E2 t=3s rss=-1.0 MiB
+E2 t=4s rss=-1.0 MiB
+E2 t=5s rss=-1.0 MiB
+E2 t=6s rss=-1.0 MiB
+E2 t=7s rss=-1.0 MiB
+E2 t=8s rss=-1.0 MiB
+E2 t=9s rss=-1.0 MiB
+E2 t=10s rss=-1.0 MiB
+E2 t=11s rss=-1.0 MiB
+E2 t=12s rss=-1.0 MiB
+E2 t=13s rss=-1.0 MiB
+E2 t=14s rss=-1.0 MiB
+E2 t=15s rss=-1.0 MiB
+E2 t=16s rss=-1.0 MiB
+E2 t=17s rss=-1.0 MiB
+E2 t=18s rss=-1.0 MiB
+E2 t=19s rss=-1.0 MiB
+E2 t=20s rss=-1.0 MiB
+E2 t=21s rss=-1.0 MiB
+E2 t=22s rss=-1.0 MiB
+E2 t=23s rss=-1.0 MiB
+E2 t=24s rss=-1.0 MiB
+E2 t=25s rss=-1.0 MiB
+E2 t=26s rss=-1.0 MiB
+E2 t=27s rss=-1.0 MiB
+E2 t=28s rss=-1.0 MiB
+E2 t=29s rss=-1.0 MiB
+E2 t=30s rss=-1.0 MiB
+E2 t=31s rss=-1.0 MiB
+E2 t=32s rss=-1.0 MiB
+E2 t=33s rss=-1.0 MiB
+E2 t=34s rss=-1.0 MiB
+E2 t=35s rss=-1.0 MiB
+E2 t=36s rss=-1.0 MiB
+E2 t=37s rss=-1.0 MiB
+E2 t=38s rss=-1.0 MiB
+E2 t=39s rss=-1.0 MiB
+E2 t=40s rss=-1.0 MiB
+E2 t=41s rss=-1.0 MiB
+E2 t=42s rss=-1.0 MiB
+E2 t=43s rss=-1.0 MiB
+E2 t=44s rss=-1.0 MiB
+E2 t=45s rss=-1.0 MiB
+E2 t=46s rss=-1.0 MiB
+E2 t=47s rss=-1.0 MiB
+E2 stream svc-go CERRADO t=47s (retained=106 total=106)
+E2 retry svc-go OK t=47s
+E2 t=48s rss=-1.0 MiB
+E2 t=49s rss=-1.0 MiB
+E2 t=50s rss=-1.0 MiB
+E2 t=51s rss=-1.0 MiB
+E2 t=52s rss=-1.0 MiB
+E2 t=53s rss=-1.0 MiB
+E2 t=54s rss=-1.0 MiB
+E2 t=55s rss=-1.0 MiB
+E2 FINAL peak_rss=0.0 MiB lines_total=12 active=4/4
+SHOT_OK /tmp/opencode/gui-shots/logs.png

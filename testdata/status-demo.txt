@@ -1,0 +1,31 @@
+bin/meta.sh status
+bin/status.sh
+cluster=demo-dev ctx=k3d-demo-dev kubeconfig=/home/andres/.k3d/kubeconfig-demo-dev.yaml
+gateway: http://127.0.0.1:8080  https://127.0.0.1:8443  registry: 127.0.0.1:5199
+--- nodos
+  k3d-demo-dev-server-0 Ready v1.35.11+k3s1
+--- deps
+  pod/fake-gcs-59b8555cf-8xqjf   1/1   Running   0     14h
+  pod/mysql-77b5d7b4fd-kxkv6     1/1   Running   0     14h
+  pod/pubsub-668d545f9b-dv2s7    1/1   Running   0     14h
+  pod/redis-bf7cf6b5-6s7cr       1/1   Running   0     14h
+  service/fake-gcs   ClusterIP   10.43.135.173   <none>   8000/TCP   15h
+  service/mysql      ClusterIP   10.43.40.252    <none>   3306/TCP   15h
+  service/pubsub     ClusterIP   10.43.23.120    <none>   8085/TCP   15h
+  service/redis      ClusterIP   10.43.235.233   <none>   6379/TCP   15h
+  persistentvolumeclaim/fake-gcs-data   Bound   pvc-4ae99f1a-b678-4292-b3ec-e59da5674a75   2Gi   RWO   localdev   <unset>   15h
+  persistentvolumeclaim/mysql-data      Bound   pvc-06da6af1-01c8-4e74-935f-bf474fa02454   2Gi   RWO   localdev   <unset>   15h
+--- bootstrap job
+--- app (servicios afiliados)
+  deployment.apps/gateway-frontend    1/1   1     1     15h
+  deployment.apps/gateway-grpc-echo   1/1   1     1     15h
+  deployment.apps/svc-go              1/1   1     1     14h
+  deployment.apps/svc-node            1/1   1     1     14h
+  pod/gateway-frontend-6f8f487c8b-tsmjl   1/1   Running   0     14h
+  pod/gateway-grpc-echo-97fc6fd7d-vxmzv   1/1   Running   0     14h
+  pod/svc-go-75cc586cd4-dnv5c             1/1   Running   0     14h
+  pod/svc-node-65c5885f5f-8ssxb           1/1   Running   0     14h
+--- gateway
+  traefik-d67fb697b-ff7fz   1/1   Running   0     14h
+--- ram del cluster
+  (metrics-server desactivado a proposito: F14)

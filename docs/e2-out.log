@@ -1,0 +1,40 @@
+E2 rss_idle=213.2 MiB
+E2 tail svc-go ok
+E2 tail svc-node ok
+E2 tail gateway-frontend ok
+E2 tail gateway-grpc-echo ok
+SHOT_OK /tmp/opencode/gui-shots/dashboard.png
+E2 t=1s rss=225.5 MiB
+E2 t=2s rss=225.5 MiB
+E2 t=3s rss=225.5 MiB
+E2 t=4s rss=225.5 MiB
+E2 t=5s rss=225.5 MiB
+E2 t=6s rss=225.5 MiB
+E2 t=7s rss=227.6 MiB
+E2 t=8s rss=227.6 MiB
+E2 t=9s rss=227.6 MiB
+E2 t=10s rss=227.6 MiB
+E2 t=11s rss=227.6 MiB
+E2 stream svc-node CERRADO t=11s (retained=5 total=5)
+E2 retry svc-node OK t=11s
+E2 t=12s rss=227.6 MiB
+E2 t=13s rss=227.6 MiB
+E2 t=14s rss=225.6 MiB
+E2 t=15s rss=225.6 MiB
+E2 t=16s rss=225.6 MiB
+E2 t=17s rss=225.6 MiB
+E2 t=18s rss=225.6 MiB
+E2 t=19s rss=225.6 MiB
+E2 t=20s rss=225.6 MiB
+E2 t=21s rss=225.6 MiB
+E2 t=22s rss=225.6 MiB
+E2 t=23s rss=225.6 MiB
+E2 t=24s rss=223.6 MiB
+E2 t=25s rss=223.6 MiB
+E2 t=26s rss=223.6 MiB
+E2 t=27s rss=223.6 MiB
+E2 t=28s rss=223.6 MiB
+E2 t=29s rss=223.6 MiB
+E2 t=30s rss=223.6 MiB
+E2 FINAL peak_rss=227.6 MiB lines_total=22 active=4/4
+SHOT_OK /tmp/opencode/gui-shots/logs.png
