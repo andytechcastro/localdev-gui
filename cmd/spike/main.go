@@ -22,7 +22,7 @@ import (
 )
 
 var (
-		capFlag   = flagInt("-cap", 5000, "ring line cap; 0 = unbounded (no-cota mode)")
+	capFlag   = flagInt("-cap", 5000, "ring line cap; 0 = unbounded (no-cota mode)")
 	streams   = flagInt("-streams", 4, "concurrent log streams")
 	lines     = flagInt("-lines", 50000, "lines per stream")
 	rate      = flagInt("-rate", 5000, "target lines/sec per stream")
