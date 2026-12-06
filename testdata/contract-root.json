@@ -1,0 +1,427 @@
+{
+  "standard": "localdev",
+  "schema": 1,
+  "tree": "/home/andres/Proyectos/DesarrolloDev/localdev",
+  "active_project": "demo",
+  "projects": [
+    {
+      "name": "demo",
+      "idx": 0,
+      "gateway_http": 8080,
+      "gateway_https": 8443,
+      "registry": "127.0.0.1:5199",
+      "kubeconfig": "/home/andres/.k3d/kubeconfig-demo-dev.yaml",
+      "context": "k3d-demo-dev"
+    }
+  ],
+  "tools": {
+    "just": "just 1.59.0",
+    "k3d": "k3d version v5.9.0",
+    "helm": "version.BuildInfo{Version:\"v4.3.0\", GitCommit:\"b",
+    "helmfile": "helmfile version 1.8.6",
+    "skaffold": "v2.25.0",
+    "kubectl": "Client Version: v1.37.3",
+    "jq": "jq-1.8.2",
+    "curl": "curl 8.23.0 (x86_64-pc-linux-gnu) libcurl/8.23.0",
+    "os": "Linux",
+    "arch": "x86_64"
+  },
+  "surfaces": {
+    "root": [
+      {
+        "name": "bootstrap-build",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "check",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Requisitos del portatil (docker, binarios, RAM, cgroups, puertos del slot base)."
+      },
+      {
+        "name": "contract",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "v0.1.4: contrato machine-readable (GUI/automation). JSON puro por stdout."
+      },
+      {
+        "name": "default",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "doctor",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "down",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "gateway-test",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "install",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Baja k3d/just/helmfile/skaffold pinados en versions.config a $HOME/.local/bin. Sin sudo."
+      },
+      {
+        "name": "logs",
+        "parameters": [
+          {
+            "name": "a",
+            "default": "",
+            "variadic": false
+          },
+          {
+            "name": "b",
+            "default": "",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "just logs <svc> | just logs <ns> <pod>   (aridad fija + quote: ver ADR \"no inyeccion\")"
+      },
+      {
+        "name": "mysql",
+        "parameters": [
+          {
+            "name": "q",
+            "default": "SHOW DATABASES;",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "Deps: consola mysql / redis-cli / estado de los emuladores (alias al meta activo)."
+      },
+      {
+        "name": "new-project",
+        "parameters": [
+          {
+            "name": "name",
+            "default": null,
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "Instancia template/ en <root>/<name>/meta con IDX (ranura de puertos) libre."
+      },
+      {
+        "name": "pubsub",
+        "parameters": [
+          {
+            "name": "a",
+            "default": "list",
+            "variadic": false
+          },
+          {
+            "name": "b",
+            "default": "",
+            "variadic": false
+          },
+          {
+            "name": "c",
+            "default": "",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "purge",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "redis-cli",
+        "parameters": [
+          {
+            "name": "a",
+            "default": "PING",
+            "variadic": false
+          },
+          {
+            "name": "b",
+            "default": "",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "reset-db",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "MySQL a cero (borra PVC + re-aplica la release con bootstrap/init/*.sql)."
+      },
+      {
+        "name": "scaffold",
+        "parameters": [
+          {
+            "name": "target",
+            "default": null,
+            "variadic": false
+          },
+          {
+            "name": "lang",
+            "default": null,
+            "variadic": false
+          },
+          {
+            "name": "path",
+            "default": "/",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "(bin/scaffold.sh: route_path=\"/$name\")."
+      },
+      {
+        "name": "scaffold-refresh",
+        "parameters": [
+          {
+            "name": "target",
+            "default": null,
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "de aplicacion: sobrescribe skaffold.yaml, localdev.values.yaml, justfile, bin/, Dockerfile."
+      },
+      {
+        "name": "status",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "test-registry",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Prueba dura de F2: push desde el host + pull del nodo con la misma referencia de imagen."
+      },
+      {
+        "name": "up",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "upgrade-project",
+        "parameters": [
+          {
+            "name": "name",
+            "default": "",
+            "variadic": false
+          },
+          {
+            "name": "mode",
+            "default": "apply",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "Refresca <proj>/meta desde template/ preservando project.config y overrides locales."
+      },
+      {
+        "name": "use",
+        "parameters": [
+          {
+            "name": "name",
+            "default": null,
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "Marca el proyecto activo para los alias de esta raiz."
+      }
+    ],
+    "meta": [
+      {
+        "name": "bootstrap-build",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Reconstruye la imagen del Job de bootstrap (ko) — `just up` solo lo hace si cambio."
+      },
+      {
+        "name": "context",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Nombre del contexto k3d de este proyecto (para scripts de otros niveles)."
+      },
+      {
+        "name": "default",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "doctor",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Diagnostico del entorno: cada F medido con mensaje accionable (F1..F42)."
+      },
+      {
+        "name": "down",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Borra el cluster; conserva datos de local-path y kubeconfig."
+      },
+      {
+        "name": "gateway-test",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Contract del Gateway: HTTP / y gRPC h2c por path, llamados desde el HOST."
+      },
+      {
+        "name": "logs",
+        "parameters": [
+          {
+            "name": "a",
+            "default": "",
+            "variadic": false
+          },
+          {
+            "name": "b",
+            "default": "",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "just logs <svc>  |  just logs <ns> <pod|deploy/name>   (atajo v0.1.3-a)"
+      },
+      {
+        "name": "mysql",
+        "parameters": [
+          {
+            "name": "q",
+            "default": "SHOW DATABASES;",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "Consola/consultas contra las deps (binario dentro del pod: nada que instalar)."
+      },
+      {
+        "name": "pubsub",
+        "parameters": [
+          {
+            "name": "a",
+            "default": "list",
+            "variadic": false
+          },
+          {
+            "name": "b",
+            "default": "",
+            "variadic": false
+          },
+          {
+            "name": "c",
+            "default": "",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": "Estado de los emuladores (buckets/topics/subs) via el binario del bootstrap en modo list."
+      },
+      {
+        "name": "purge",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Cluster + registry + datos del host + kubeconfig. Vuelta a cero."
+      },
+      {
+        "name": "redis-cli",
+        "parameters": [
+          {
+            "name": "a",
+            "default": "PING",
+            "variadic": false
+          },
+          {
+            "name": "b",
+            "default": "",
+            "variadic": false
+          }
+        ],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "reset-db",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "MySQL a cero: borra el PVC y re-aplica la release (corre bootstrap/init/*.sql)."
+      },
+      {
+        "name": "status",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": ""
+      },
+      {
+        "name": "test-registry",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Prueba de F2 (mirror del registry): push desde el host, pull desde dentro del nodo."
+      },
+      {
+        "name": "up",
+        "parameters": [],
+        "dependencies": [],
+        "private": false,
+        "doc": "Cluster + registry + CRD gateway + deps + bootstrap. Idempotente y cronometrado."
+      }
+    ]
+  }
+}
