@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"localdev-gui/internal/domain"
@@ -150,7 +151,19 @@ func (p *Probe) fallback(ctx context.Context, tree string) (domain.Contrato, err
 }
 
 // Probe runs `just contract` in the tree (or returns cache).
-// Refresh(ctx, tree) forces a re-read (drift checks after upgrades).
+// Semántica rc medida en el estándar v0.1.5 (contract.sh fba6a74):
+//
+//	rc=0 + JSON        → contract del proyecto (único camino de datos).
+//	rc=2 "DEGENERADO"  → ERROR ETIQUETADO propagado (N1/S5): NO fallback a
+//	                     template: eso produce palette fantasma (schema=0,
+//	                     projects=0, meta roto). Base medido antes del fix:
+//	                     meta degenerado devolvía root=1/meta=0 con exit 0.
+//	rc=3               → falta just/jq: error explícito (tampoco hay dump).
+//	rc=2 "does not contain recipe" (estándares pre-v0.1.4) → fallback a
+//	                     dumps CON aviso visible (Warnings, no silencioso).
+//	resto              → fallback con aviso.
+//
+// Refresh(ctx, tree) fuerza re-lectura (drift check post-upgrade).
 func (p *Probe) Probe(ctx context.Context, tree string) (domain.Contrato, error) {
 	p.mu.Lock()
 	if c, ok := p.cache[tree]; ok && p.cache != nil {
@@ -164,11 +177,24 @@ func (p *Probe) Probe(ctx context.Context, tree string) (domain.Contrato, error)
 	if err != nil {
 		return c, err
 	}
-	if out.Rc == 0 && len(out.Stdout) > 0 {
+	combined := out.Stdout + "\n" + out.Stderr
+	switch {
+	case out.Rc == 0 && strings.TrimSpace(out.Stdout) != "":
 		c, err = parse([]byte(out.Stdout))
-	} else {
-		// receta contract ausente => estandar pre-v0.1.4: fallback a dumps
+	case out.Rc == 2 && strings.Contains(combined, "DEGENERADO"):
+		return domain.Contrato{}, fmt.Errorf("contract: meta degenerado (rc=2, estándar v0.1.5): %s — la GUI NO cae a template (palette fantasma); repara el justfile del proyecto", firstLine(strings.TrimSpace(combined)))
+	case out.Rc == 3:
+		return domain.Contrato{}, fmt.Errorf("contract: falta una herramienta dura del estándar (rc=3): %s", firstLine(combined))
+	case out.Rc == 2 && strings.Contains(combined, "does not contain recipe"):
 		c, err = p.fallback(ctx, tree)
+		if err == nil {
+			c.Warnings = append(c.Warnings, "contract: receta ausente (estándar pre-v0.1.4): palette derivada de dumps — actualiza el estándar (just upgrade-project --check)")
+		}
+	default:
+		c, err = p.fallback(ctx, tree)
+		if err == nil {
+			c.Warnings = append(c.Warnings, fmt.Sprintf("contract rc=%d no reconocido: palette derivada de dumps (avisar al estándar)", out.Rc))
+		}
 	}
 	if err != nil {
 		return c, err
@@ -188,4 +214,11 @@ func (p *Probe) Refresh(ctx context.Context, tree string) (domain.Contrato, erro
 	delete(p.cache, tree)
 	p.mu.Unlock()
 	return p.Probe(ctx, tree)
+}
+
+func firstLine(s string) string {
+	if i := strings.IndexByte(s, 10); i >= 0 {
+		return s[:i]
+	}
+	return s
 }

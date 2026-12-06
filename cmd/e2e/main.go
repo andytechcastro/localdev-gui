@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"image/png"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -73,6 +74,15 @@ func deps(tree string) (ui.Deps, *usecase.Streams, *usecase.Services) {
 	}, streams, sv
 }
 
+func shotPath(rel string) string {
+	dir := os.Getenv("GUI_SHOTS")
+	if dir == "" {
+		dir = "/tmp/opencode/gui-shots" // N2 (S5 regate): sin env, QA veía SHOT_ERR "/dashboard.png"
+	}
+	_ = os.MkdirAll(dir, 0o755)
+	return filepath.Join(dir, rel)
+}
+
 func shot(w fyne.Window, path string) {
 	w.Content().Refresh()
 	time.Sleep(150 * time.Millisecond)
@@ -125,7 +135,7 @@ func main() {
 		fmt.Printf("E2 tail %s ok\n", repo)
 	}
 
-	shot(gui.Window(), os.Getenv("GUI_SHOTS")+"/dashboard.png")
+	shot(gui.Window(), shotPath("dashboard.png"))
 
 	start := time.Now()
 	closedAt := map[string]time.Time{}
@@ -159,7 +169,7 @@ func main() {
 	}
 	fmt.Printf("E2 FINAL peak_rss=%.1f MiB lines_total=%d active=%d/%d\n",
 		peak, total, len(streams.Active()), usecase.MaxStreams)
-	shot(gui.Window(), os.Getenv("GUI_SHOTS")+"/logs.png")
+	shot(gui.Window(), shotPath("logs.png"))
 	for _, repo := range repos {
 		_ = streams.Stop(ctx, "demo", repo)
 	}

@@ -47,3 +47,12 @@
   zsh `awk..exit1 | tail` -> $?=0 vs pipestatus[1]=1 (literal capturado).
 - capturas V2 (grim :1): v2-a/b/c.png md5 distintos, 41k-131k colores, RSS
   228-234 MiB con 4 streams.
+
+## S5 regate N1/N2 (2026-12-06)
+- N1: rc=2 "DEGENERADO" (v0.1.5 contract.sh) ya NO cae a template: error etiquetado
+  propagado (antes: palette fantasma medida root=1/meta=0 exit 0). rc=3 = error
+  de herramienta; pre-v0.1.4 ("does not contain recipe") = fallback CON aviso
+  visible (domain.Contrato.Warnings, impreso por probe). Tests permanentes:
+  sin-fallback-calls==1, rc3, warning-en-fallback.
+- N2: shot sin GUI_SHOTS usaba "/dashboard.png" (SHOT_ERR QA) -> shotPath() con
+  default /tmp/opencode/gui-shots + MkdirAll; verificado SHOT_OK sin env.

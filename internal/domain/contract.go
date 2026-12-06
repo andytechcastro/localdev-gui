@@ -74,6 +74,7 @@ type Contrato struct {
 	ActiveProject string
 	Projects      []Proyecto
 	Tools         map[string]string
+	Warnings      []string // avisos del probe (p.ej. palette desde dumps en estándares viejos): visibles, nunca silencioso
 	Surfaces      map[string][]Receta
 }
 
