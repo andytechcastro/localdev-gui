@@ -89,7 +89,7 @@ func newActionButton(b *widget.Button, s usecase.Service, action string, p *serv
 				body = res.Stderr
 			}
 			fyne.Do(func() {
-				p.out.SetText(text + "\n" + body)
+				tintGrid(p.out, p.app.toks, text+"\n"+body)
 				p.app.refreshNow() // el efecto sobre el cluster es inmediato
 			})
 		}()

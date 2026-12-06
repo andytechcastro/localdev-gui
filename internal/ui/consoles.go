@@ -51,7 +51,7 @@ func (c *consolesPanel) content() fyne.CanvasObject {
 				text += "\n" + res.Stderr
 			}
 			_ = out
-			fyne.Do(func() { c.out.SetText(strings.TrimSpace(text)) })
+			fyne.Do(func() { tintGrid(c.out, c.app.toks, strings.TrimSpace(text)) })
 		}()
 	}
 	btns := container.NewHBox(

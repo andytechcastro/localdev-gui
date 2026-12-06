@@ -19,11 +19,11 @@ var nameRE = regexp.MustCompile(`^[a-z][a-z0-9-]{1,20}$`)
 // formsPanel: ciclo de vida del proyecto. Destructivos exigen ESCRIBIR el
 // nombre (no checkbox, A7). palette = solo recetas declaradas.
 type formsPanel struct {
-	app                                                *App
-	btnNew, btnUp, btnPurge, btnReset, btnDown, btnPal *widget.Button
-	paletteLbl                                         *widget.Label
-	newName, upName                                    *widget.Entry
-	upMode                                             *widget.Select
+	app                                                              *App
+	btnNew, btnUp, btnPurge, btnReset, btnDown, btnPal, btnUpCluster *widget.Button
+	paletteLbl                                                       *widget.Label
+	newName, upName                                                  *widget.Entry
+	upMode                                                           *widget.Select
 }
 
 func newFormsPanel(a *App) *formsPanel {
@@ -81,14 +81,35 @@ func newFormsPanel(a *App) *formsPanel {
 func (f *formsPanel) content() fyne.CanvasObject {
 	destr := widget.NewLabel("purge / reset-db / down: piden escribir el nombre exacto del proyecto")
 	destr.Importance = widget.DangerImportance
-	return widget.NewForm(
-		widget.NewFormItem("proyecto nuevo", container.NewHBox(f.newName, f.btnNew)),
-		widget.NewFormItem("upgrade", container.NewHBox(f.upName, f.upMode, f.btnUp)),
-		widget.NewFormItem("destructivos", container.NewHBox(f.btnPurge, f.btnReset, f.btnDown)),
-		widget.NewFormItem("", destr),
-		widget.NewFormItem("contract", f.btnPal),
-		widget.NewFormItem("", f.paletteLbl),
+	// rejerarquía S4b: fila 1 ciclo de vida (up High / down confirm), fila 2
+	// utilidades (Low), fila 3 destructivos duros separados (Danger).
+	f.btnUpCluster = widget.NewButton("up", func() { f.confirmThen("up") })
+	f.btnUpCluster.Importance = widget.HighImportance
+	f.btnDown.Importance = widget.DangerImportance
+	f.btnPurge.Importance = widget.DangerImportance
+	f.btnReset.Importance = widget.DangerImportance
+	f.btnNew.Importance = widget.LowImportance
+	f.btnUp.Importance = widget.LowImportance
+	f.btnPal.Importance = widget.LowImportance
+	return container.NewVBox(
+		container.NewHBox(f.btnUpCluster, f.btnDown),
+		container.NewHBox(f.newName, f.btnNew, f.upName, f.upMode, f.btnUp, f.btnPal),
+		container.NewHBox(f.btnPurge, f.btnReset),
+		destr,
+		f.paletteLbl,
 	)
+}
+
+// confirmThen: dialog.NewConfirm para acciones de ciclo de vida NO
+// destructivas-de-datos; los destructivos duros siguen con nombre escrito.
+func (f *formsPanel) confirmThen(recipe string) {
+	d := dialog.NewConfirm("localdev", "ejecutar "+recipe+" sobre el proyecto "+f.app.selected+"?", func(ok bool) {
+		if ok {
+			f.run(recipe, nil, "")
+		}
+	}, f.app.win)
+	d.SetConfirmText(recipe)
+	d.Show()
 }
 
 var errBadName = errString("nombre no cumple ^[a-z][a-z0-9-]{1,20}$ (new-project.sh:5)")

@@ -28,3 +28,22 @@
 - Traversal (D3): ValidProjectName (regex estandar + / \\ .. ~) en usecase Y
   validator de form; upgrade-project modo solo enum --check/--apply.
 - README: honestidad ANSI/kubeconfig (hijos del estandar escriben, F11).
+
+## S4b polish (2026-12-06)
+- P0: LoadProjects async (probe en goroutine + mutaciones via fyne.Do) — antes bloqueaba la
+  bomba de frames: ventana ANR/negra (capturas S4 invalidas, md5 identico).
+- theme.go: fyne.Theme oscura por tokens A/B/C (12 constantes c/variante);
+  todo caso no listado delega a DefaultTheme (mata marcos blancos). Verificado
+  en 2.8.3: NO existen ColorNamePanel/SizeNameSelectableRadius -> fallbacks.
+- tint: TextGrid rows con CustomTextGridStyle{TextStyle{Monospace},FGColor}
+  (API real medida: sin SetRows; TextGridRow.Cells+Style); ERROR/WARN/ready
+  tintados por segmento; monospace embebida DejaVu del theme.
+- rejerarquia: barra estado icono+texto (nunca color solo); acciones 3 filas
+  (up High+NewConfirm / utilidades Low / purge-reset-db-down Danger con nombre
+  escrito). Switch test-only LOCALDEV_GUI_THEME=a|b|c (documentado).
+- refutacion rc D4 (micro previo, sin fix nuestro): grep CERO_PIPES en cmd+
+  internal; rc = ExitError.ExitCode() tras Wait real (stdcli.go:102-115) con
+  test permanente rc=1 (false). Mecanismo D4 = shell del consumidor:
+  zsh `awk..exit1 | tail` -> $?=0 vs pipestatus[1]=1 (literal capturado).
+- capturas V2 (grim :1): v2-a/b/c.png md5 distintos, 41k-131k colores, RSS
+  228-234 MiB con 4 streams.

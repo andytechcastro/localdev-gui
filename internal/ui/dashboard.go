@@ -59,5 +59,6 @@ func (d *dashboard) render(st usecase.ClusterStatus, err error) {
 		b.WriteString("(otras líneas: " + strings.Join(st.Unknown, " | ") + ")\n")
 	}
 	d.body.SetText(strings.TrimRight(b.String(), "\n"))
+	tintGrid(d.body, d.app.toks, b.String())
 	d.title.SetText("cluster=" + st.Cluster + " rc=" + itoa(st.Rc))
 }

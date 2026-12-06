@@ -50,11 +50,13 @@ type App struct {
 	readyW   *widget.Label
 	projects []domain.Proyecto
 	auto     atomic.Bool
+	toks     Tokens
 }
 
 // New construye la ventana principal (sin Show: testeable con fyne/test).
 func New(a fyne.App, d Deps) *App {
 	app := &App{deps: d, app: a}
+	app.toks = tokensFor(CurrentVariant())
 	app.ctx, app.cancel = context.WithCancel(context.Background())
 	app.win = a.NewWindow("localdev")
 	app.win.Resize(fyne.NewSize(1100, 760))
@@ -101,23 +103,32 @@ func New(a fyne.App, d Deps) *App {
 // Window expone la ventana para el main y para fyne.io/fyne/v2/test.
 func (a *App) Window() fyne.Window { return a.win }
 
-// ShowAndRunProjects carga la lista de proyectos del contrato.
+// LoadProjects: P0 (S4b) — NUNCA bloquear la bomba de frames: el probe
+// (stdcli.Runner) corre en goroutine y toda mutación de widgets entra por
+// fyne.Do (regla de concurrencia Fyne 2.6+). Antes era síncrono antes de
+// ShowAndRun: ventana ANR/negra (capturas inválidas de S4, md5 idéntico).
 func (a *App) LoadProjects() {
-	c, err := a.deps.Snapshot.Probe.Probe(a.ctx, a.deps.Tree)
-	if err != nil {
-		a.setStatus("FALLO contract: "+err.Error(), domain.Fail)
-		return
-	}
-	names := make([]string, 0, len(c.Projects))
-	for _, p := range c.Projects {
-		names = append(names, p.Name)
-	}
-	a.projects = c.Projects
-	a.projW.SetOptions(names)
-	if a.selected == "" && len(names) > 0 {
-		a.selected = names[0]
-		a.projW.SetSelected(a.selected)
-	}
+	a.setStatus("cargando proyectos…", domain.NoData)
+	go func() {
+		c, err := a.deps.Snapshot.Probe.Probe(a.ctx, a.deps.Tree)
+		if err != nil {
+			fyne.Do(func() { a.setStatus("FALLO contract: "+err.Error(), domain.Fail) })
+			return
+		}
+		names := make([]string, 0, len(c.Projects))
+		for _, p := range c.Projects {
+			names = append(names, p.Name)
+		}
+		fyne.Do(func() {
+			a.projects = c.Projects
+			a.projW.SetOptions(names)
+			if a.selected == "" && len(names) > 0 {
+				a.selected = names[0]
+				a.projW.SetSelected(a.selected)
+			}
+			a.refreshNow()
+		})
+	}()
 }
 
 // autoLoop: suave por construction — 1 ciclo cada >=5 s, pausa por flag.
@@ -171,7 +182,17 @@ func (a *App) refreshNow() {
 }
 
 func (a *App) setStatus(s string, v domain.Verdict) {
-	a.statusW.SetText("estado: " + s)
+	// barra de estado: icono + texto SIEMPRE (nunca color a solas, S4b-5)
+	icon := "○"
+	switch v {
+	case domain.OK:
+		icon = "●"
+	case domain.Warn:
+		icon = "▲"
+	case domain.Fail:
+		icon = "■"
+	}
+	a.statusW.SetText(icon + " " + s)
 	switch v {
 	case domain.OK:
 		a.statusW.Importance = widget.SuccessImportance

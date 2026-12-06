@@ -103,7 +103,7 @@ func (p *logsPanel) startRenderLoop() {
 				closed := t.Closed()
 				n := len(p.app.deps.Streams.Active())
 				fyne.Do(func() {
-					p.view.SetText(lines)
+					tintGrid(p.view, p.app.toks, lines)
 					p.info.SetText("retienes " + itoa(ret) + "/" + itoa(tot) +
 						" líneas · " + itoa(n) + "/" + itoa(usecase.MaxStreams) + " colas")
 					if closed {
