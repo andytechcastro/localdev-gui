@@ -49,6 +49,17 @@ type Tail struct {
 // Status reports retained/total for the "mostrando N de M líneas" label.
 func (t *Tail) Status() (retained, total int) { return t.R.Len(), t.R.Total() }
 
+// Closed reports whether the underlying process ended (EOF/cancel).
+// v0.1 policy (labeled): no auto-reconnect; the UI shows Reintentar.
+func (t *Tail) Closed() bool {
+	select {
+	case <-t.done:
+		return true
+	default:
+		return false
+	}
+}
+
 // Tail starts `just logs <args...>` for a repo, honoring the external-lock
 // rule and the stream ceiling. The returned Tail receives lines until the
 // process ends or Stop is called.
