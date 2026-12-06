@@ -41,7 +41,7 @@ func main() {
 		Palette:  usecase.Palette{Probe: probe},
 	}
 	a := app.NewWithID("dev.localdev.gui")
-	a.Settings().SetTheme(ui.NewTheme(ui.CurrentVariant()))
+	a.Settings().SetTheme(ui.NewTheme())
 	w := ui.New(a, d)
 	w.LoadProjects()
 	w.Window().ShowAndRun()

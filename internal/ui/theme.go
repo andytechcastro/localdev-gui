@@ -2,25 +2,21 @@ package ui
 
 import (
 	"image/color"
-	"os"
 	"strconv"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/theme"
 )
 
-// appTheme: variante oscura por tokens (S4b). Regla de oro: TODO caso no
-// listado delega a theme.DefaultTheme() — los "marcos blancos" que vio
-// frontend eran el tema claro cayéndose por identifiers inexistentes en
-// 2.8.3 (medido: no existen ColorNamePanel ni SizeNameSelectableRadius;
-// sí ColorNameInputBackground/HeaderBackground/Separator/Focus/Success/
-// Warning/Error/Disabled y SizeNamePadding/SizeNameText/SizeNameInputRadius).
+// Tema definitivo v0.1.0-gui (decisión del dueño, S6): variante B única.
+// El switch LOCALDEV_GUI_THEME y los tokens A/C se ELIMINAN: eran andamio
+// de elección visual ya ejercida; la estructura Tokens (12 constantes) se
+// conserva porque re-derivar una variante nueva en v0.2 cuesta un struct,
+// no una sesión de re-tematización.
 type Variant int
 
 const (
-	VariantB Variant = iota // azulado editor (default, recomendación memo)
-	VariantA                // nuclear amarillo
-	VariantC                // monocromo
+	VariantB Variant = iota // azulado editor (único tema, aceptado 2026-12-06)
 )
 
 // Tokens: las 12 constantes que definen una variante (cambiar de A/C es
@@ -51,24 +47,6 @@ var tokensB = Tokens{
 	Primary: hex("#6EA8FF"), OnPrimary: hex("#0E1626"),
 	Ready: hex("#3FBF7F"), Warning: hex("#E5B45C"), Error: hex("#FF7B72"),
 	Externo: hex("#7D8BA6"),
-}
-
-var tokensA = Tokens{
-	Base: hex("#0F0F11"), Surface: hex("#1A1A1E"), Elevated: hex("#232329"),
-	Header: hex("#0A0A0C"), Separator: hex("#2C2C34"),
-	Focus: hex("#FFD615"), TextHi: hex("#F2F2F5"), TextLo: hex("#9A9AA8"),
-	Primary: hex("#FFD615"), OnPrimary: hex("#141400"),
-	Ready: hex("#37C878"), Warning: hex("#FFB020"), Error: hex("#FF5C5C"),
-	Externo: hex("#70707E"),
-}
-
-var tokensC = Tokens{
-	Base: hex("#181818"), Surface: hex("#222222"), Elevated: hex("#2C2C2C"),
-	Header: hex("#111111"), Separator: hex("#383838"),
-	Focus: hex("#D8D8D8"), TextHi: hex("#EFEFEF"), TextLo: hex("#A0A0A0"),
-	Primary: hex("#E4E4E4"), OnPrimary: hex("#101010"),
-	Ready: hex("#B8E0C8"), Warning: hex("#E8D8A8"), Error: hex("#F0B8B8"),
-	Externo: hex("#808080"),
 }
 
 func (t Tokens) forV(v fyne.ThemeColorName) (color.Color, bool) {
@@ -123,32 +101,12 @@ func (a *appTheme) Size(n fyne.ThemeSizeName) float32 {
 	return a.toks.Size(n)
 }
 
-// CurrentVariant: test-only por diseño documentado (S4b): el dueño elige
-// A/B/C con los ojos usando LOCALDEV_GUI_THEME antes de fijar el default.
-func CurrentVariant() Variant {
-	switch os.Getenv("LOCALDEV_GUI_THEME") {
-	case "a", "A":
-		return VariantA
-	case "c", "C":
-		return VariantC
-	default:
-		return VariantB
-	}
-}
-
-func tokensFor(v Variant) Tokens {
-	switch v {
-	case VariantA:
-		return tokensA
-	case VariantC:
-		return tokensC
-	default:
-		return tokensB
-	}
-}
-
-// NewTheme: Theme() de la app (oscura, variante activa).
-func NewTheme(v Variant) fyne.Theme {
-	base := theme.DefaultTheme()
-	return &appTheme{toks: base, t: tokensFor(v)}
+// NewTheme: único tema (variante B, decisión del dueño S6). Regla de oro
+// heredada de S4b: TODO caso no listado delega a theme.DefaultTheme() —
+// los "marcos blancos" que reportó frontend eran el tema claro cayéndose
+// por identifiers inexistentes en 2.8.3 (medido: no existen
+// ColorNamePanel/SizeNameSelectableRadius; sí InputBackground/Header/
+// Separator/Focus/Success/Warning/Error y SizeNamePadding/SizeNameText).
+func NewTheme() fyne.Theme {
+	return &appTheme{toks: theme.DefaultTheme(), t: tokensB}
 }

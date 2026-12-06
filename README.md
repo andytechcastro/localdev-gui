@@ -58,3 +58,20 @@ go run ./cmd/localdev-gui          # --tree apunta al estándar (default ~/Proye
 ## Evidencias
 `docs/spike.md` (S2), commits S3 (núcleo+gate), `docs/e2-out.log` y
 `/tmp/opencode/gui-shots/*.png` (S4: RSS real, pod-kill, ciclo off/on).
+
+## Instala desde el release (v0.1.0-gui)
+Binarios **sin firmar** (decisión del dueño, ADR-0002):
+
+- **Linux (amd64)**: descarga `localdev-gui-linux-amd64.tar.xz` de la página de
+  release, descomprime y ejecuta el binario `localdev-gui` (`--tree` apunta al
+  repo del estándar; default `~/Proyectos/DesarrolloDev/localdev`).
+- **macOS (arm64)**: descarga `localdev-gui-darwin-arm64.tar.gz`, saca
+  `localdev-gui.app` y, **porque el binario no está notarizado**, quita la
+  cuarentena de Gatekeeper la primera vez:
+  ```
+  xattr -d com.apple.quarantine /ruta/localdev-gui.app
+  ```
+- Verifica integridad con `sha256sum -c sha256sum-*.txt` (publicado junto a
+  cada artefacto; CI lo genera en el mismo runner).
+- Requisitos del host: Linux necesita las libs GL/X11 del sistema (Arch: mesa,
+  libxkbcommon, xorg ya presentes en Tony); macOS 14+ arm64. Ni Node ni Go.

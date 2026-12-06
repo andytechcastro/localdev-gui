@@ -56,3 +56,9 @@
   sin-fallback-calls==1, rc3, warning-en-fallback.
 - N2: shot sin GUI_SHOTS usaba "/dashboard.png" (SHOT_ERR QA) -> shotPath() con
   default /tmp/opencode/gui-shots + MkdirAll; verificado SHOT_OK sin env.
+
+## [0.1.0-gui] — 2026-12-06
+- Release 2-OS (CI ubuntu-24.04 + macos-14, sin Node), artefactos + sha256.
+- Tema B único (switch A/C y env test-only eliminados; Tokens 12-const conservado).
+- ADR-0002 Accepted con números medidos (RSS 221.2 spike / 221.6–230.2 e2e, streams 4×3.8k l/s, ring 5000, kill-árbol 0 supervivientes).
+- MIT (copyright-style del estándar).

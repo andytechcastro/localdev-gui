@@ -1,0 +1,52 @@
+name: release
+# 2-OS sin Node (ADR-0002): ubuntu construye/packea; macos-14 trae CLT
+# (clang+SDK) en el runner — cgo GL no cruza desde Linux.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libxkbcommon-dev
+      - run: gofmt -l . && go vet ./... && go build ./... && go test -race ./...
+      - run: ./scripts/depcheck.sh
+      - run: go install fyne.io/tools/cmd/fyne@v1.7.5
+      - run: |
+          fyne package --target linux --source-dir cmd/localdev-gui --name localdev-gui --appVersion ${{ github.ref_name }}
+          tar cJf localdev-gui-linux-amd64.tar.xz localdev-gui.tar.xz 2>/dev/null || mv localdev-gui.tar.xz localdev-gui-linux-amd64.tar.xz
+          sha256sum localdev-gui-linux-amd64.tar.xz > sha256sum-linux.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: "localdev-gui-linux-amd64.tar.xz" }
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            localdev-gui-linux-amd64.tar.xz
+            sha256sum-linux.txt
+
+  darwin:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - run: go build ./cmd/localdev-gui && go test ./internal/ring ./internal/usecase ./internal/adapter/contract
+      - run: go install fyne.io/tools/cmd/fyne@v1.7.5
+      - run: |
+          fyne package --target darwin --source-dir cmd/localdev-gui --name localdev-gui --appVersion ${{ github.ref_name }}
+          tar czf localdev-gui-darwin-arm64.tar.gz localdev-gui.app
+          shasum -a 256 localdev-gui-darwin-arm64.tar.gz > sha256sum-darwin.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: darwin, path: "localdev-gui-darwin-arm64.tar.gz" }
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            localdev-gui-darwin-arm64.tar.gz
+            sha256sum-darwin.txt

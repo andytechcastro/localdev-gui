@@ -56,7 +56,7 @@ type App struct {
 // New construye la ventana principal (sin Show: testeable con fyne/test).
 func New(a fyne.App, d Deps) *App {
 	app := &App{deps: d, app: a}
-	app.toks = tokensFor(CurrentVariant())
+	app.toks = tokensB
 	app.ctx, app.cancel = context.WithCancel(context.Background())
 	app.win = a.NewWindow("localdev")
 	app.win.Resize(fyne.NewSize(1100, 760))
