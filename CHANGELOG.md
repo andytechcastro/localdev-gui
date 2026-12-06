@@ -19,3 +19,12 @@
 ## S2 (2026-12-05)
 - Spike Fyne: RSS 221 MiB con cota (kill-gate ≤300 PASS), veredicto GO,
   empaquetado linux tar.xz, fyne-cross darwin documentado (SDK pendiente).
+
+## S5 fix-round (2026-12-06)
+- Ring sin ANSI (SEC1): Clean() en el bombeo + test CSI/OSC52.
+- Flag-injection (SEC2): medido que just 1.59 NO tiene separador fiable (`--`
+  consumido por el parser; un arg tipo x`--` desplaza posicion) -> rechazo por
+  nombre de arg en Streams.Tail / ValidateArgs / RunServiceAction.
+- Traversal (D3): ValidProjectName (regex estandar + / \\ .. ~) en usecase Y
+  validator de form; upgrade-project modo solo enum --check/--apply.
+- README: honestidad ANSI/kubeconfig (hijos del estandar escriben, F11).

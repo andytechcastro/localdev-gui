@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"sync"
 	"time"
 
@@ -26,6 +27,10 @@ var ErrLimit = errors.New("límite de colas de log alcanzado")
 // RingCap is the retained-lines bound per stream (measured S2: unbounded
 // grows +33 MiB per 200k lines; capped, RSS stays flat).
 const RingCap = 5000
+
+// safeLogArg: nombre k8s-ish de svc/pod/ns (dns-1123 parcial), nada de
+// flags ni rutas.
+var safeLogArg = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,62}$`)
 
 // Streams owns the log tails: ring buffers + at most MaxStreams live
 // processes. UI-agnostic: pump reads from the ring, never from the process.
@@ -66,6 +71,13 @@ func (t *Tail) Closed() bool {
 func (s *Streams) Tail(ctx context.Context, tree, project string, args ...string) (*Tail, error) {
 	if len(args) == 0 {
 		return nil, fmt.Errorf("%w: logs exige al menos <svc>", ErrBadArg)
+	}
+	// S5-SEC2: sin separador fiable en just 1.59, el arg viaja solo si es
+	// nombre sano (svc/pod k8s): sin '-', '/', '\', '~', '.',; ni comillas.
+	for _, a := range args {
+		if !safeLogArg.MatchString(a) {
+			return nil, fmt.Errorf("%w: %q no es nombre de svc/pod", ErrBadArg, a)
+		}
 	}
 	repo := args[0]
 	key := project + "/" + repo
@@ -115,7 +127,7 @@ func (t *Tail) pump(h port.StreamHandle, onEnd func()) {
 		defer onEnd()
 		defer close(t.done)
 		for line := range h.Lines() {
-			t.R.Push(line)
+			t.R.Push(Clean(line)) // S5-SEC1: el ring NUNCA ve ANSI crudo (port.go lo promete)
 		}
 	}()
 }

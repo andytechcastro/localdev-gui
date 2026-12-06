@@ -21,7 +21,9 @@ go run ./cmd/localdev-gui          # --tree apunta al estándar (default ~/Proye
   botones deshabilitados) / `reciclado` (stale, pid+start-time) / libre.
 - **Logs**: máx **4** streams `just logs <svc>`, ring cota **5 000** líneas (medido S2:
   sin cota +33 MiB/200k líneas), render solo de la ventana visible, stop limpio
-  escalonado TERM→KILL por grupo (ley ADR-0001@14c7b77).
+  escalonado TERM→KILL por grupo (ley ADR-0001@14c7b77). ANSI limpiado en el
+  bombeo ANTES del anillo (fix-round S5; test CSI+OSC52): "stripped at the
+  reader" es literal — el ring y la vista nunca ven escapes crudos.
 - **Consolas (caja de consulta)**: mysql (solo lectura sin confirmación), redis,
   pubsub list — resultado en panel read-only.
 - **Forms**: new-project (regex `^[a-z][a-z0-9-]{1,20}$` literal del estándar),
@@ -30,6 +32,14 @@ go run ./cmd/localdev-gui          # --tree apunta al estándar (default ~/Proye
 - **Invariantes duras**: siempre argv (jamás shell), siempre `LOCALDEV_PROJECT`
   (jamás `just use`), CWD absoluto, cero escrituras en `~/.k3d`/`~/.kube/config`,
   cero `os/exec` fuera de `internal/adapter/*` (gate CI).
+  Aclaración honesta: el **proceso GUI** no escribe ahí; los **hijos** del
+  estándar (k3d/`just up`/merge) sí actualizan el kubeconfig — comportamiento
+  del estándar por diseño (F11), no de la GUI.
+- **Anti flag-injection/traversal (S5)**: args que empiezan por `-`, con `/ \ ~ ..`
+  o metacaracteres shell se rechazan ANTES de argv en actions, streams y
+  acciones de servicio (medido: just 1.59 no ofrece separador fiable — `--`
+  se consume o desplaza posición de args). Nombres de proyecto: regex literal
+  del estándar + rechazo explícito de traversal, validado en usecase Y form.
 
 ## Qué NO hace v0.1 (declarado)
 - **No gestiona `just dev`** (no PTY, no terminal embebida → v0.2). El stop de

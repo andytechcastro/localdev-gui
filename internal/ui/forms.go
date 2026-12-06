@@ -9,6 +9,8 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
 	"fyne.io/fyne/v2/widget"
+
+	"localdev-gui/internal/usecase"
 )
 
 // nameRE es LITERAL copiado de localdev bin/new-project.sh:5 (no se re-inventa).
@@ -35,6 +37,13 @@ func newFormsPanel(a *App) *formsPanel {
 		return nil
 	}
 	f.upName = widget.NewEntry()
+	f.upName.SetPlaceHolder("proyecto")
+	f.upName.Validator = func(s string) error {
+		if !usecase.ValidProjectName(s) {
+			return errBadName
+		}
+		return nil
+	}
 	f.upMode = widget.NewSelect([]string{"--check", "--apply"}, nil)
 	f.upMode.SetSelected("--check")
 	f.paletteLbl = widget.NewLabel("")

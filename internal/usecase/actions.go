@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"localdev-gui/internal/domain"
@@ -69,6 +70,18 @@ func ValidateArgs(r *domain.Receta, args []string, writeOK bool) error {
 		if len(arg) > 256 {
 			return fmt.Errorf("%w: arg %d excesivamente largo", ErrBadArg, i)
 		}
+		if strings.HasPrefix(arg, "-") {
+			if r.Name == "upgrade-project" && i == 1 && (arg == "--check" || arg == "--apply") {
+				// enum exacto declarado por el estándar; nada más pasa con -
+			} else {
+				return fmt.Errorf("%w: arg %d empieza por - (flag-injection; just 1.59 no tiene separador fiable, medido S5)", ErrBadArg, i)
+			}
+		}
+		if (r.Name == "new-project" || r.Name == "upgrade-project") && i == 0 {
+			if !ValidProjectName(arg) {
+				return fmt.Errorf("%w: nombre de proyecto inválido %q", ErrBadArg, arg)
+			}
+		}
 		if strings.ContainsAny(arg, argForbidden) {
 			if r.Name == "mysql" && i == 0 && writeOK {
 				continue // SQL legitimately needs () and *; verb checked below
@@ -127,6 +140,17 @@ func cmd(tree, project, surface, name string, args []string) (string, []string) 
 		return ProjectMeta(tree, project), bin
 	}
 	return tree, bin
+}
+
+// ValidProjectName: regex literal del estándar (bin/new-project.sh:5) +
+// rechazo explícito de traversal (S5-QA-D3: '/','..','~' antes ni pasaban).
+var projNameRE = regexp.MustCompile(`^[a-z][a-z0-9-]{1,20}$`)
+
+func ValidProjectName(s string) bool {
+	if !projNameRE.MatchString(s) {
+		return false
+	}
+	return !strings.ContainsAny(s, "/\\~") && !strings.Contains(s, "..")
 }
 
 // EnvInvariant asserts the hard rule: LOCALDEV_PROJECT set, never .active.

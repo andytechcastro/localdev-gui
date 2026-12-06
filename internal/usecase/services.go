@@ -116,7 +116,7 @@ func (sv Services) RunServiceAction(ctx context.Context, tree, project string, s
 		return port.Output{}, fmt.Errorf("%w: %s/%s no declarada", ErrNotDeclared, svc.Repo, action)
 	}
 	for _, arg := range args {
-		if strings.ContainsAny(arg, argForbidden) || len(arg) > 256 {
+		if strings.ContainsAny(arg, argForbidden) || strings.HasPrefix(arg, "-") || len(arg) > 256 {
 			return port.Output{}, fmt.Errorf("%w: arg %q", ErrBadArg, arg)
 		}
 	}
