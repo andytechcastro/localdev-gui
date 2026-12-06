@@ -25,7 +25,9 @@ jobs:
       - run: ./scripts/depcheck.sh
       - run: go install fyne.io/tools/cmd/fyne@v1.7.5
       - run: |
-          fyne package --target linux --source-dir cmd/localdev-gui --name localdev-gui --appVersion ${{ github.ref_name }}
+          VER="${GITHUB_REF_NAME#v}"; VER="${VER%%-*}"   # v0.1.0-gui -> 0.1.0 (fyne exige x.y.z numérico, literal CI)
+          case "$VER" in *[!0-9.]*) VER=0.0.0;; esac     # workflow_dispatch (ref=main) no es numérico
+          fyne package --target linux --source-dir cmd/localdev-gui --name localdev-gui --appVersion "$VER"
           tar cJf localdev-gui-linux-amd64.tar.xz localdev-gui.tar.xz 2>/dev/null || mv localdev-gui.tar.xz localdev-gui-linux-amd64.tar.xz
           sha256sum localdev-gui-linux-amd64.tar.xz > sha256sum-linux.txt
       - uses: actions/upload-artifact@v4
@@ -46,7 +48,9 @@ jobs:
       - run: go build ./cmd/localdev-gui && go test ./internal/ring ./internal/usecase ./internal/adapter/contract
       - run: go install fyne.io/tools/cmd/fyne@v1.7.5
       - run: |
-          fyne package --target darwin --source-dir cmd/localdev-gui --name localdev-gui --appVersion ${{ github.ref_name }}
+          VER="${GITHUB_REF_NAME#v}"; VER="${VER%%-*}"
+          case "$VER" in *[!0-9.]*) VER=0.0.0;; esac
+          fyne package --target darwin --source-dir cmd/localdev-gui --name localdev-gui --appVersion "$VER"
           tar czf localdev-gui-darwin-arm64.tar.gz localdev-gui.app
           shasum -a 256 localdev-gui-darwin-arm64.tar.gz > sha256sum-darwin.txt
       - uses: actions/upload-artifact@v4
