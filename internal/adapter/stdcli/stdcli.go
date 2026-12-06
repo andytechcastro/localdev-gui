@@ -14,7 +14,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"syscall"
+	"time"
 
 	"localdev-gui/internal/adapter/proc"
 	"localdev-gui/internal/port"
@@ -51,7 +53,9 @@ func guard(dir string, env map[string]string, argv []string) error {
 	return nil
 }
 
-// Run returns stdout/stderr plus exit code. A non-zero rc is a RESULT
+// Run executes one-shot commands in their own process GROUP (ley
+// ADR-0001/14c7b77): on ctx cancellation it escalates TERM->KILL to
+// -pgid, never signals a loose PID. A non-zero rc is a RESULT
 // (doctor FALLO), not a call failure (rc==0 iff no FALLO, doctor.sh law).
 func (Runner) Run(ctx context.Context, dir string, env map[string]string, argv ...string) (port.Output, error) {
 	if err := guard(dir, env, argv); err != nil {
@@ -61,14 +65,51 @@ func (Runner) Run(ctx context.Context, dir string, env map[string]string, argv .
 	if err != nil {
 		return port.Output{}, err
 	}
-	cmd := exec.CommandContext(ctx, bin, argv[1:]...)
-	cmd.Dir = dir
-	cmd.Env = mergeEnv(env)
+	g, err := proc.NewWith(context.Background(), dir, mergeEnv(env), bin, argv[1:]...)
+	if err != nil {
+		return port.Output{}, err
+	}
 	var so, se bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &so, &se
-	err = cmd.Run()
-	var ee *exec.ExitError
+	pw, err := g.StdoutPipe()
+	if err != nil {
+		return port.Output{}, err
+	}
+	pe, err := g.StderrPipe()
+	if err != nil {
+		return port.Output{}, err
+	}
+	if err := g.Start(); err != nil {
+		return port.Output{}, err
+	}
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() { defer wg.Done(); io.Copy(&so, pw) }()
+	go func() { defer wg.Done(); io.Copy(&se, pe) }()
+
+	done := make(chan struct{})
+	cancelled := make(chan struct{})
+	go func() {
+		select {
+		case <-ctx.Done():
+			_ = g.SignalGroup(syscall.SIGTERM)
+			t := time.AfterFunc(2*time.Second, func() { _ = g.SignalGroup(syscall.SIGKILL) })
+			<-done
+			t.Stop() // nunca señalar tras el reap (riesgo pgid reutilizado)
+			close(cancelled)
+		case <-done:
+		}
+	}()
+	err = g.Wait()
+	close(done)
+	wg.Wait()
+	// OJO (ley 14c7b77): si ctx canceló, el timer KILL puede disparar justo
+	// tras el reap. Ventana aceptada: el pgid del grupo muerto no se reuse
+	// en 2 s con pid_max>=4M; ESRCH por otro lado es inocuo. Queda documentado.
+	if cerr := ctx.Err(); cerr != nil {
+		return port.Output{Stdout: so.String(), Stderr: se.String()}, cerr
+	}
 	rc := 0
+	var ee *exec.ExitError
 	switch {
 	case errors.As(err, &ee):
 		rc = ee.ExitCode()
@@ -89,12 +130,15 @@ func (StreamRunner) Start(ctx context.Context, dir string, env map[string]string
 	if err != nil {
 		return nil, err
 	}
-	g, err := proc.StartWith(ctx, dir, mergeEnv(env), bin, argv[1:]...)
+	g, err := proc.NewWith(ctx, dir, mergeEnv(env), bin, argv[1:]...)
 	if err != nil {
 		return nil, err
 	}
 	w, err := g.StdoutPipe()
 	if err != nil {
+		return nil, err
+	}
+	if err := g.Start(); err != nil {
 		return nil, err
 	}
 	h := &stream{g: g, lines: make(chan string, 256), done: make(chan error, 1)}

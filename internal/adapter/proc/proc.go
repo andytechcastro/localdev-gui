@@ -18,19 +18,42 @@ type Group struct {
 	cmd *exec.Cmd
 }
 
-// Start prepares a command with platform process-group attributes.
-// Env/dir must be set before Start; use StartWith for the full form.
-func StartWith(ctx context.Context, dir string, env []string, name string, args ...string) (*Group, error) {
+// NewWith construye (NO arranca) el comando con atributos de grupo.
+// StdoutPipe/StderrPipe deben pedirse entre New y Start (contrato os/exec).
+func NewWith(ctx context.Context, dir string, env []string, name string, args ...string) (*Group, error) {
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Dir = dir
 	cmd.Env = env
 	cmd.SysProcAttr = sysProcAttr()
-	cmd.Cancel = func() error { return SignalGroup(cmd, syscall.SIGTERM) }
-	cmd.WaitDelay = 2 * time.Second
-	if err := cmd.Start(); err != nil {
-		return nil, err
+	// Ley ADR-0001 (14c7b77): cancelación SIEMPRE por grupo escalonada.
+	// Cancel: TERM al grupo; si a los 2 s sigue vivo, KILL al grupo.
+	// WaitDelay NO se usa: su timeout hace Kill() al PID suelto, prohibido
+	// (deja lock stale y children vivos, medido en el estándar).
+	cmd.Cancel = func() error {
+		_ = SignalGroup(cmd, syscall.SIGTERM)
+		pid := cmd.Process.Pid
+		go func() {
+			time.Sleep(2 * time.Second)
+			_ = syscall.Kill(-pid, syscall.SIGKILL)
+		}()
+		return nil
 	}
 	return &Group{cmd: cmd}, nil
+}
+
+// Start arranca el grupo ya construido.
+func (g *Group) Start() error { return g.cmd.Start() }
+
+// StartWith = NewWith + Start (sin pipes).
+func StartWith(ctx context.Context, dir string, env []string, name string, args ...string) (*Group, error) {
+	g, err := NewWith(ctx, dir, env, name, args...)
+	if err != nil {
+		return nil, err
+	}
+	if err := g.Start(); err != nil {
+		return nil, err
+	}
+	return g, nil
 }
 
 // Start keeps the spike-era signature (no ctx/dir/env).
@@ -42,6 +65,7 @@ func (g *Group) PGID() int                          { return g.cmd.Process.Pid }
 func (g *Group) PID() int                           { return g.cmd.Process.Pid }
 func (g *Group) Wait() error                        { return g.cmd.Wait() }
 func (g *Group) StdoutPipe() (io.ReadCloser, error) { return g.cmd.StdoutPipe() }
+func (g *Group) StderrPipe() (io.ReadCloser, error) { return g.cmd.StderrPipe() }
 func (g *Group) SetEnv(env []string)                { g.cmd.Env = env }
 func (g *Group) SetDir(dir string)                  { g.cmd.Dir = dir }
 
