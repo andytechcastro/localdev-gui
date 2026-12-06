@@ -1,6 +1,13 @@
 name: release
-# 2-OS sin Node (ADR-0002): ubuntu construye/packea; macos-14 trae CLT
-# (clang+SDK) en el runner — cgo GL no cruza desde Linux.
+# 2-OS sin Node (ADR-0002). Etiquetas de runner corregidas en MICRO-CI:
+# - darwin: macos-13 es etiqueta MUERTA en pools hosted 2025+ (run
+#   47660615632: 30+ min queued, nadie sirve esa config; /meta ya no expone
+#   el listado: `gh api /meta -q .actions_runner.os` -> cannot iterate over:
+#   null). Se usa macos-latest (metaetiqueta siempre viva; hoy arm64+CLT).
+# - linux: glfw v3.4 (Fyne 2.8) compila backend Wayland SIEMPRE -> literal
+#   del log run 47660615632: "wl_platform.h:27:10: fatal error:
+#   wayland-client-core.h: No such file or directory" -> faltan
+#   libwayland-dev/libdecor-0-dev (en Arch ya estaban, de ahí el verde local).
 on:
   push:
     tags: ["v*"]
@@ -13,8 +20,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with: { go-version: "1.24" }
-      - run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libxkbcommon-dev
-      - run: gofmt -l . && go vet ./... && go build ./... && go test -race ./...
+      - run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev xorg-dev libxkbcommon-dev libwayland-dev libdecor-0-dev wayland-protocols
+      - run: test -z "$(gofmt -l .)" && go vet ./... && go build ./... && go test -race ./...
       - run: ./scripts/depcheck.sh
       - run: go install fyne.io/tools/cmd/fyne@v1.7.5
       - run: |
@@ -31,7 +38,7 @@ jobs:
             sha256sum-linux.txt
 
   darwin:
-    runs-on: macos-13
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
