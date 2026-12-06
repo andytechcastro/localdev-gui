@@ -18,6 +18,7 @@ import (
 
 func main() {
 	tree := flag.String("tree", defaultTree(), "raíz absoluta del estándar localdev")
+	tab := flag.String("tab", "", "pestaña inicial (Dashboard|Servicios|Logs|Consolas/Visores|Proyecto)")
 	flag.Parse()
 	abs, err := filepath.Abs(*tree)
 	if err != nil {
@@ -43,6 +44,9 @@ func main() {
 	a := app.NewWithID("dev.localdev.gui")
 	a.Settings().SetTheme(ui.NewTheme())
 	w := ui.New(a, d)
+	if *tab != "" {
+		w.OpenTab(*tab)
+	}
 	w.LoadProjects()
 	w.Window().ShowAndRun()
 }

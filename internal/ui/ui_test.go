@@ -83,7 +83,7 @@ func TestServicesBadgeExterno(t *testing.T) {
 		var btns []*widget.Button
 		walk(row, func(b *widget.Button) { btns = append(btns, b) })
 		for _, b := range btns {
-			if b.Text == "off" && !b.Disabled() {
+			if strings.HasSuffix(b.Text, "off") && !b.Disabled() {
 				t.Fatal("botón de acción HABILITADO sobre repo externo (viola 'no tocar')")
 			}
 		}
@@ -100,12 +100,12 @@ func TestPaletteBindingNoVacia(t *testing.T) {
 	}
 	// destructivos como botones separados y nombrados (confirm textual via
 	// confirmDestructive — diálogo, probado a nivel usecase en S3)
-	for _, b := range []*widget.Button{app.forms.btnNew, app.forms.btnUp, app.forms.btnPurge, app.forms.btnReset, app.forms.btnDown, app.forms.btnPal} {
+	for _, b := range []*widget.Button{app.forms.btnNew, app.forms.btnUp, app.forms.btnPurge, app.forms.btnReset, app.forms.btnDown, app.forms.btnUpClus} {
 		if b == nil || b.Text == "" {
 			t.Fatal("botón de forms sin crear")
 		}
 	}
-	if app.forms.btnPurge.Text != "PURGE" || app.forms.btnReset.Text != "reset-db" || app.forms.btnDown.Text != "down" {
+	if !strings.HasPrefix(app.forms.btnPurge.Text, "⚠") || !strings.HasPrefix(app.forms.btnReset.Text, "⚠") || !strings.HasPrefix(app.forms.btnDown.Text, "⚠") {
 		t.Fatal("nombres de destructivos incorrectos")
 	}
 }

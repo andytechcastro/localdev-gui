@@ -225,12 +225,12 @@ func e3(ctx context.Context, tree, svc string, d ui.Deps, svcs *usecase.Services
 		return svcState()
 	}
 
-	out, err := svcs.RunServiceAction(ctx, tree, "demo", *target, "off", nil)
+	out, err := svcs.RunServiceAction(ctx, tree, "demo", *target, "off", nil, "demo")
 	fmt.Printf("E3 just off rc=%d err=%v\n", out.Rc, err)
 	ex, rd := waitFor(false, false)
 	fmt.Printf("E3 tras off: existe=%v ready=%v (querido: gone)\n", ex, rd)
 
-	out, err = svcs.RunServiceAction(ctx, tree, "demo", *target, "deploy", nil)
+	out, err = svcs.RunServiceAction(ctx, tree, "demo", *target, "deploy", nil, "")
 	fmt.Printf("E3 just deploy rc=%d err=%v (puede tardar)\n", out.Rc, err)
 	ex, rd = waitFor(true, true)
 	fmt.Printf("E3 tras deploy: existe=%v ready=%v\n", ex, rd)

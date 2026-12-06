@@ -1,5 +1,33 @@
 # CHANGELOG localdev-gui
 
+## [Unreleased] — camino v0.1.1-gui
+
+### SEGURIDAD DE USO (P0, destacado)
+- **Guard destructivo por servicio a nivel DOMINIO**: RunServiceAction exigía
+  solo "receta declarada" (usecase/services.go) — el botón `off/purge` de
+  Servicios ejecutaba sin confirmación. Accidente real: el dueño disparó un
+  destructivo desde Servicios y borró demo-dev (recuperado). Fix: Classify
+  única fuente (usecase), NeedsTypedConfirm, RunServiceAction rechaza con
+  ErrConfirmRequired sin token AUNQUE la UI lo intente; test permanente
+  (s4c_test.go + s4c_ui_test.go: tap destructivo/mutación → calls==0).
+- **Ruling C.1-ii**: receta no listada = destructiva por default (fail-safe).
+
+### UX S4c (memo ux-s4c.md)
+- Patrón visual destructivo 5 canales (⚠ + icono delete + Danger + franja
+  separada por Separator + typedConfirm), clases lectura/mutación/destructiva
+  mapeadas por Classify en Services y Forms.
+- D5: estado "no existe" → botón 'just up' accionable (domain.Hint, parseo en
+  usecase/status.go).
+- D3: banner corto ('■ demo · doctor AVISO') + Card Doctor segmentada
+  (RichTextStyle.ColorName Error/Warning) con ver-detalle.
+- D2: TextGrid del dashboard con container.NewScroll; una línea por Unknown.
+- D1: ventana default 1560×960 + persistencia TAMAÑO vía Preferences
+  (API real Float()/SetFloat — el memo citó GetFloat, no existe; POSICIÓN sin
+  API pública en v2.8.3 → la pone el WM, ruling Commander).
+- Recortes memo aplicados: fuera auto-checkbox/autoLoop y botón debug
+  "ver palette". NO-hecho (declarado): resumen deps/nodos en una línea.
+
+
 ## v0.1 (S4, 2026-12-06)
 - UI Fyne v2.8.3: dashboard semáforo (rc-only), servicios con badges de lock
   (externo-no-tocar / reciclado), logs ≤4 streams ring 5000, caja de consulta

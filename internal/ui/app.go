@@ -4,10 +4,8 @@ package ui
 
 import (
 	"context"
-	"time"
 
 	"strconv"
-	"sync/atomic"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
@@ -34,7 +32,6 @@ type App struct {
 	app   fyne.App
 	tabs  *container.AppTabs
 	projW *widget.Select
-	autoW *widget.Check
 
 	ctx      context.Context
 	cancel   context.CancelFunc
@@ -49,7 +46,6 @@ type App struct {
 	statusW  *widget.Label
 	readyW   *widget.Label
 	projects []domain.Proyecto
-	auto     atomic.Bool
 	toks     Tokens
 }
 
@@ -59,19 +55,26 @@ func New(a fyne.App, d Deps) *App {
 	app.toks = tokensB
 	app.ctx, app.cancel = context.WithCancel(context.Background())
 	app.win = a.NewWindow("localdev")
-	app.win.Resize(fyne.NewSize(1100, 760))
+	// D1/S4c: default grande (1560×960; 1100 cortaba TextGrid+botones) y
+	// persistencia de TAMAÑO vía Preferences (API real: Float/SetFloat — el
+	// memo decía GetFloat, no existe). POSICIÓN: no hay API pública en
+	// v2.8.3 (Window no tiene Position/SetRect, verificado) → la pone el WM.
+	prefs := a.Preferences()
+	wW, wH := float32(1560), float32(960)
+	if v := prefs.Float("win.w"); v > 400 {
+		wW, wH = float32(v), float32(prefs.Float("win.h"))
+	}
+	app.win.Resize(fyne.NewSize(wW, wH))
+	app.win.SetOnClosed(func() {
+		sz := app.win.Canvas().Size()
+		app.app.Preferences().SetFloat("win.w", float64(sz.Width))
+		app.app.Preferences().SetFloat("win.h", float64(sz.Height))
+	})
 
 	app.projW = widget.NewSelect(nil, func(p string) {
 		app.selected = p
 		app.refreshNow()
 	})
-	app.autoW = widget.NewCheck("auto (5 s)", func(on bool) {
-		if on {
-			go app.autoLoop()
-		}
-		app.auto.Store(on)
-	})
-	app.auto.Store(false)
 	app.statusW = widget.NewLabel("sin datos")
 	app.statusW.Importance = widget.HighImportance
 	app.readyW = widget.NewLabel("")
@@ -84,7 +87,7 @@ func New(a fyne.App, d Deps) *App {
 
 	header := container.NewBorder(nil, nil,
 		container.NewHBox(widget.NewLabel("proyecto:"), app.projW),
-		container.NewHBox(app.autoW, widget.NewButton("Refrescar", app.refreshNow)),
+		container.NewHBox(widget.NewButton("Refrescar", app.refreshNow)),
 		nil)
 	app.tabs = container.NewAppTabs(
 		container.NewTabItem("Dashboard", app.dash.content()),
@@ -98,6 +101,17 @@ func New(a fyne.App, d Deps) *App {
 	app.win.SetContent(container.NewBorder(
 		container.NewVBox(header, container.NewHBox(app.statusW, app.readyW)), nil, nil, nil, app.tabs))
 	return app
+}
+
+// OpenTab navega a una pestaña por nombre al arrancar (flag de CLI -tab;
+// solo conveniencia de arranque/evidencia, cero lógica de negocio).
+func (a *App) OpenTab(name string) {
+	for _, it := range a.tabs.Items {
+		if it.Text == name {
+			a.tabs.Select(it)
+			return
+		}
+	}
 }
 
 // Window expone la ventana para el main y para fyne.io/fyne/v2/test.
@@ -131,25 +145,9 @@ func (a *App) LoadProjects() {
 	}()
 }
 
-// autoLoop: suave por construction — 1 ciclo cada >=5 s, pausa por flag.
-func (a *App) autoLoop() {
-	tk := time.NewTicker(5 * time.Second)
-	defer tk.Stop()
-	for {
-		select {
-		case <-a.ctx.Done():
-			return
-		case <-tk.C:
-			if a.auto.Load() && a.selected != "" {
-				a.refreshNow()
-			}
-		}
-	}
-}
-
 // refreshNow corre los usecases fuera del hilo UI y publica con fyne.Do.
 func (a *App) refreshNow() {
-	if a.selected == "" {
+	if a.selected == "" || a.deps.Snapshot.Runner == nil || a.deps.Snapshot.Probe == nil {
 		return
 	}
 	proj := a.selected
@@ -159,8 +157,10 @@ func (a *App) refreshNow() {
 		svcs, serr := a.deps.Services.Discover(a.ctx, a.deps.Tree, proj)
 		fyne.Do(func() {
 			if derr == nil {
-				a.setStatus("doctor rc="+itoa(out.Rc)+" veredicto="+verdict.String()+
-					suffix(warns), verdict)
+				// D3/S4c: la barra conserva SOLO el veredicto corto; el
+				// detalle va formateado al Card Doctor del dashboard.
+				a.setStatus(proj+" · doctor "+verdict.String()+shortSuffix(verdict, warns), verdict)
+				a.dash.renderDoctor(out, verdict, warns)
 			} else {
 				a.setStatus("doctor err: "+derr.Error(), domain.Fail)
 			}
@@ -210,9 +210,12 @@ func (a *App) Quit() {
 	}
 }
 
-func suffix(warns int) string {
+func shortSuffix(v domain.Verdict, warns int) string {
+	if warns > 0 && v != domain.Fail {
+		return " · " + itoa(warns) + " aviso(s)"
+	}
 	if warns > 0 {
-		return " avisos=" + itoa(warns)
+		return " · " + itoa(warns) + " aviso(s)"
 	}
 	return ""
 }
